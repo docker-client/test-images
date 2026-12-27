@@ -1,0 +1,42 @@
+---
+name: registry
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - '**'
+    # GitHub ignores the path filter for tags
+    tags:
+      - 'registry/v*'
+    paths:
+      - 'registry/**'
+      - '.github/workflows/registry.yml'
+      - '.github/workflows/image.yml'
+
+permissions: {}
+
+jobs:
+  ci:
+    name: CI
+    if: github.ref_type != 'tag'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/image.yml
+    with:
+      tool: registry
+      windows: true
+
+  release:
+    name: Release
+    if: github.ref_type == 'tag'
+    permissions:
+      contents: read
+      # publishing to GitHub Packages (ghcr.io)
+      packages: write
+    uses: ./.github/workflows/image.yml
+    with:
+      tool: registry
+      windows: true
+      publish: true
+...
