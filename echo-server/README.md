@@ -116,6 +116,17 @@ To run via Docker:
 docker run --rm -it -p 8080:8080 ghcr.io/docker-client/echo-server:<version>
 ```
 
+The image also contains `/cat`, which works the same on Linux and Windows. It copies files, or stdin, to stdout:
+
+```bash
+docker run --rm --entrypoint /cat ghcr.io/docker-client/echo-server:<version> /gattaca.txt
+docker run --rm -it --entrypoint /cat ghcr.io/docker-client/echo-server:<version>
+```
+
+In a terminal, `Ctrl+D` at the start of a line ends the input. In Windows containers, press `Enter` after `Ctrl+D`,
+because the console only delivers complete lines. `Ctrl+Z` and `Enter` works there, too.
+Piped input is copied unchanged, including the bytes of these control characters.
+
 ---
 
 ## 📫 Feedback
