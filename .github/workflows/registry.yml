@@ -5,10 +5,16 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - '**'
+      - main
     # GitHub ignores the path filter for tags
     tags:
       - 'registry/v*'
+    paths:
+      - 'registry/**'
+      - '.github/workflows/registry.yml'
+      - '.github/workflows/image.yml'
+  # The path filter for a push of a new branch doesn't cover all of its commits, for a pull request it does
+  pull_request:
     paths:
       - 'registry/**'
       - '.github/workflows/registry.yml'

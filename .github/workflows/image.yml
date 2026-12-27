@@ -92,6 +92,19 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Start Docker
+        # the Docker service isn't always running yet when the job starts, seen on windows-2025
+        shell: pwsh
+        run: |
+          Get-Service docker | Format-List Name, Status, StartType
+          Start-Service docker
+          for ($i = 0; $i -lt 30; $i++) {
+            docker version
+            if ($LASTEXITCODE -eq 0) { exit 0 }
+            Start-Sleep -Seconds 2
+          }
+          Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = 'docker' } -MaxEvents 20 -ErrorAction Continue | Format-List TimeCreated, Message
+          exit 1
       - name: Build
         run: |
           docker build -f "${TOOL}/windows/Dockerfile" --build-arg "WINDOWS_VERSION=${WINDOWS_VERSION}" -t "${TOOL}:test" "${TOOL}"
