@@ -17,7 +17,7 @@ updates:
       interval: daily
   - package-ecosystem: gomod
     directories:
-      - /echo-server/src
+      - /echo-server
       - /npipe
       - /registry
     schedule:

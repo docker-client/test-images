@@ -8,7 +8,7 @@ ENV GOOS=$TARGETOS
 ENV GOARCH=$TARGETARCH
 ENV GO111MODULE=on
 
-COPY ./src /app
+COPY go.mod go.sum *.go /app/
 RUN cd /app && go mod download \
  && go build \
     -a \
@@ -25,7 +25,7 @@ ENV LANG=C.UTF-8
 ENV SERVER_PORT=8080
 #ENV GIN_MODE=release
 
-COPY ./src/gattaca.txt /gattaca.txt
+COPY gattaca.txt /gattaca.txt
 
 EXPOSE $SERVER_PORT
 ENTRYPOINT [ "/main", "-listen-addr=0.0.0.0:${SERVER_PORT}" ]

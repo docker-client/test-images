@@ -56,7 +56,7 @@ When no script is provided, the server enters a simple interactive loop:
 You can connect using the built-in client or tools like `nc`:
 
 ```bash
-go run ./src/hijack_client.go
+go run hijack_client.go
 # or
 { echo -en "GET /api/stream HTTP/1.1\r\nHost: localhost\r\nConnection: Upgrade\r\nUpgrade: testproto\r\n\r\n"; cat; } | nc localhost 8080
 ```
@@ -101,7 +101,7 @@ Content-Type: application/json
 A simple Go client for interactive testing is available at:
 
 ```
-./src/hijack_client.go
+./hijack_client.go
 ```
 
 It connects to the server, performs the upgrade handshake, and allows typing commands live.

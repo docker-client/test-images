@@ -1,4 +1,4 @@
-module echo-server
+module github.com/docker-client/test-images/echo-server
 
 go 1.27.5
 
