@@ -11,6 +11,8 @@ tty_container="${container}-tty"
 proxy_container="${container}-proxy"
 npipe_container="${container}-npipe"
 dir="$(mktemp -d)"
+# docker.exe doesn't know the /tmp of Git Bash
+if [ "${OS:-}" = "Windows_NT" ]; then dir="$(cygpath -m "$dir")"; fi
 npipe_pid=""
 
 cleanup() {
