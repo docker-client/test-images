@@ -1,0 +1,24 @@
+version: 2
+updates:
+  - package-ecosystem: docker
+    directories:
+      - /echo-server/linux
+      - /echo-server/windows
+      - /npipe/linux
+      - /npipe/windows
+      - /registry/linux
+      - /registry/windows
+      - /socat/linux
+    schedule:
+      interval: daily
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: daily
+  - package-ecosystem: gomod
+    directories:
+      - /echo-server
+      - /npipe
+      - /registry
+    schedule:
+      interval: daily

@@ -32,3 +32,8 @@ go.work.sum
 # Editor/IDE
 # .idea/
 # .vscode/
+
+# IDE and OS files
+.idea
+*.iml
+.DS_Store
