@@ -3,11 +3,15 @@
 Container images for the integration tests of the [Docker Client](https://github.com/gesellix/docker-client)
 and its [libraries](https://github.com/docker-client).
 
-| Tool                   | Image                             | Platforms                                                              |
-|------------------------|-----------------------------------|------------------------------------------------------------------------|
-| [registry](./registry) | `ghcr.io/docker-client/registry` | `linux/amd64`, `linux/arm64`, `windows/amd64` (`ltsc2022`, `ltsc2025`) |
-| [socat](./socat)       | `ghcr.io/docker-client/socat`    | `linux/amd64`, `linux/arm64`                                           |
+| Tool                         | Image                               | Platforms                                                              |
+|------------------------------|-------------------------------------|------------------------------------------------------------------------|
+| [echo-server](./echo-server) | `ghcr.io/docker-client/echo-server` | `linux/amd64`, `linux/arm64`, `windows/amd64` (`ltsc2022`, `ltsc2025`) |
+| [npipe](./npipe)             | `ghcr.io/docker-client/npipe`       | `linux/amd64`, `linux/arm64`, `windows/amd64` (`ltsc2022`, `ltsc2025`) |
+| [registry](./registry)       | `ghcr.io/docker-client/registry`    | `linux/amd64`, `linux/arm64`, `windows/amd64` (`ltsc2022`, `ltsc2025`) |
+| [socat](./socat)             | `ghcr.io/docker-client/socat`       | `linux/amd64`, `linux/arm64`                                           |
 
+- **echo-server**: an HTTP echo server with support for connection upgrades and scripted responses.
+- **npipe**: an HTTP echo server on a Windows named pipe. The image only distributes `npipe.exe`, also for Linux hosts.
 - **registry**: a throwaway [distribution](https://github.com/distribution/distribution) registry, built from the
   unmodified upstream Go module. The upstream version is set in [registry/go.mod](./registry/go.mod). It keeps debug
   logging and image deletion enabled, and has no authentication: only use it for tests.

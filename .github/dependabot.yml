@@ -2,6 +2,10 @@ version: 2
 updates:
   - package-ecosystem: docker
     directories:
+      - /echo-server/linux
+      - /echo-server/windows
+      - /npipe/linux
+      - /npipe/windows
       - /registry/linux
       - /registry/windows
       - /socat/linux
@@ -13,6 +17,8 @@ updates:
       interval: daily
   - package-ecosystem: gomod
     directories:
+      - /echo-server/src
+      - /npipe/src
       - /registry
     schedule:
       interval: daily
