@@ -58,8 +58,8 @@ func (client *Client) handleRequest() {
 			return
 		}
 		message = strings.Trim(message, "\n\r")
-		fmt.Sprintf("Message incoming: %s\n", message)
-		client.conn.Write([]byte(fmt.Sprintf("Message received: %s\n", message)))
+		fmt.Printf("Message incoming: %s\n", message)
+		_, _ = fmt.Fprintf(client.conn, "Message received: %s\n", message)
 		if message == "exit" {
 			fmt.Println("Exiting connection...")
 			client.conn.Close()

@@ -25,7 +25,9 @@ func HijackRequest(c *gin.Context) {
 
 func main() {
 	r := gin.Default()
-	r.SetTrustedProxies(nil)
+	if err := r.SetTrustedProxies(nil); err != nil {
+		log.Fatal(err)
+	}
 	r.GET("/", RootRequest)
 	r.GET("/api/echo", EchoRequest)
 	r.POST("/api/echo", EchoRequest)

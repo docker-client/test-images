@@ -3,20 +3,18 @@
 Container images for the integration tests of the [Docker Client](https://github.com/gesellix/docker-client)
 and its [libraries](https://github.com/docker-client).
 
-| Tool                         | Image                               | Platforms                                                              |
-|------------------------------|-------------------------------------|------------------------------------------------------------------------|
-| [echo-server](./echo-server) | `ghcr.io/docker-client/echo-server` | `linux/amd64`, `linux/arm64`, `windows/amd64` (`ltsc2022`, `ltsc2025`) |
-| [npipe](./npipe)             | `ghcr.io/docker-client/npipe`       | `linux/amd64`, `linux/arm64`, `windows/amd64` (`ltsc2022`, `ltsc2025`) |
-| [registry](./registry)       | `ghcr.io/docker-client/registry`    | `linux/amd64`, `linux/arm64`, `windows/amd64` (`ltsc2022`, `ltsc2025`) |
-| [socat](./socat)             | `ghcr.io/docker-client/socat`       | `linux/amd64`, `linux/arm64`                                           |
+| Tool                       | Image                              | Platforms                                                              |
+|----------------------------|------------------------------------|------------------------------------------------------------------------|
+| [registry](./registry)     | `ghcr.io/docker-client/registry`   | `linux/amd64`, `linux/arm64`, `windows/amd64` (`ltsc2022`, `ltsc2025`) |
+| [test-image](./test-image) | `ghcr.io/docker-client/test-image` | `linux/amd64`, `linux/arm64`, `windows/amd64` (`ltsc2022`, `ltsc2025`) |
 
-- **echo-server**: an HTTP echo server with support for connection upgrades and scripted responses.
-- **npipe**: an HTTP echo server on a Windows named pipe. The image only distributes `npipe.exe`, also for Linux hosts.
 - **registry**: a throwaway [distribution](https://github.com/distribution/distribution) registry, built from the
   unmodified upstream Go module. The upstream version is set in [registry/go.mod](./registry/go.mod). It keeps debug
   logging and image deletion enabled, and has no authentication: only use it for tests.
-- **socat**: exposes the Docker engine's unix socket on TCP port 2375. Anyone who can reach the port controls the
-  Docker engine: only use it for tests.
+- **test-image**: an echo server, and small tools for tests: `/cat`, a `/proxy` to the Docker engine, and `/npipe.exe`.
+
+`test-image` replaces the separate images `echo-server`, `npipe`, and `socat`. Their last versions stay available:
+`ghcr.io/docker-client/echo-server:2.1.1`, `ghcr.io/docker-client/npipe:2.1.1`, and `ghcr.io/docker-client/socat:1.0.0`.
 
 ## Layout
 
