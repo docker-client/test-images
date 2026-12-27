@@ -1,4 +1,4 @@
-module github.com/gesellix/go-npipe
+module github.com/docker-client/test-images/npipe/src
 
 go 1.27.5
 

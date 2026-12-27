@@ -25,27 +25,26 @@ As soon as the project is built on a Windows system, the integration tests verif
 Since Windows Named Pipes are a Windows only concept (similar to Unix Domain Sockets), you would probably expect
  Windows specific sources or build configurations. Thanks to Golang this isn't necessary: the cross compiler 
  works very well and creates a nice Windows native executable. I'm a fan of automation, which is why
- you'll always find the most recent version of this tool on the Docker Hub, packaged as Docker image.
+ you'll always find the most recent version of this tool on GitHub Packages, packaged as Docker image:
+ `ghcr.io/docker-client/npipe:<version>`.
  The Docker image isn't expected to be run, but it serves to leverage the build _and_ distribution of this tool.
  See below for details!
- Releases are also published to GitHub Packages, as `ghcr.io/gesellix/npipe:<version>`.
+ Versions up to `2.0.202611282241` are also available on the Docker Hub, as `gesellix/npipe:<version>`.
 
 ## Build/Install
 
 ### Command Line
 
-    git clone https://github.com/gesellix/go-npipe.git
-    cd go-npipe/src
+    git clone https://github.com/docker-client/test-images.git
+    cd test-images/npipe/src
     CGO_ENABLED=0 GOARCH=amd64 GOOS=windows go build -o npipe.exe main.go
 
 ### Docker :whale:
 
     docker build -t npipe:local -f linux/Dockerfile .
     docker create --name npipe npipe:local
-    # Or from the Docker Hub (linux):
-    #docker create --name npipe gesellix/npipe
-    # Or from the Docker Hub (windows):
-    #docker create --name npipe gesellix/npipe:windows
+    # Or from GitHub Packages (Linux and Windows):
+    #docker create --name npipe ghcr.io/docker-client/npipe:<version>
     docker cp npipe:/npipe.exe .
     docker rm npipe
 
@@ -60,4 +59,4 @@ Since Windows Named Pipes are a Windows only concept (similar to Unix Domain Soc
 ### Contributing/Feedback
 
 If you have any kind of feedback or would like to improve this little tool,
- please [submit an issue](https://github.com/gesellix/go-npipe/issues) or [create a pull request](https://github.com/gesellix/go-npipe/pulls)!
+ please [submit an issue](https://github.com/docker-client/test-images/issues) or [create a pull request](https://github.com/docker-client/test-images/pulls)!

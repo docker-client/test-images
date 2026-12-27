@@ -1,3 +1,7 @@
+# The Windows version of the base image must match the host's version.
+# golang:*-nanoserver selects the matching variant on its own, the final image needs WINDOWS_VERSION.
+ARG WINDOWS_VERSION=ltsc2022
+
 FROM golang:1.27.5-nanoserver AS build-backend
 
 ENV CGO_ENABLED=0
@@ -12,7 +16,7 @@ RUN cd /app && go mod download \
     -ldflags "-s -w -extldflags \"-static\"" \
     -o /bin/npipe.exe main.go
 
-FROM mcr.microsoft.com/windows/nanoserver:ltsc2022
+FROM mcr.microsoft.com/windows/nanoserver:${WINDOWS_VERSION}
 
 ENV LANG=C.UTF-8
 

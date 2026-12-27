@@ -1,0 +1,68 @@
+---
+name: npipe
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - '**'
+    # GitHub ignores the path filter for tags
+    tags:
+      - 'npipe/v*'
+    paths:
+      - 'npipe/**'
+      - '.github/workflows/npipe.yml'
+      - '.github/workflows/image.yml'
+
+permissions: {}
+
+jobs:
+  lint:
+    name: Lint
+    if: github.ref_type != 'tag'
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      # the code only builds for Windows (go-winio named pipes)
+      GOOS: windows
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: npipe/src/go.mod
+          cache-dependency-path: npipe/src/go.sum
+      - name: golangci-lint
+        uses: golangci/golangci-lint-action@7ea8a6a1a5d2fe712d3dd4b2c555144a110eb5b6 # v10.0.0
+        with:
+          version: v2.16.0
+          working-directory: npipe/src
+
+  ci:
+    name: CI
+    if: github.ref_type != 'tag'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/image.yml
+    with:
+      tool: npipe
+      windows: true
+
+  release:
+    name: Release
+    if: github.ref_type == 'tag'
+    permissions:
+      contents: read
+      # publishing to GitHub Packages (ghcr.io)
+      packages: write
+    uses: ./.github/workflows/image.yml
+    with:
+      tool: npipe
+      windows: true
+      publish: true
+...
