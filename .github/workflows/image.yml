@@ -150,8 +150,16 @@ jobs:
           target="${IMAGE}:${GITHUB_REF_NAME#"${TOOL}/v"}"
           sources=("${target}-linux")
           if [ "${WINDOWS}" = "true" ]; then
-            sources+=("${target}-windows-ltsc2022" "${target}-windows-ltsc2025")
+            for version in ltsc2022 ltsc2025; do
+              # Windows hosts choose the matching image by its `os.version`, but `imagetools create` doesn't
+              # add it on its own. Without a media type, buildx completes the rest of the descriptor.
+              image="${target}-windows-${version}"
+              digest="$(docker buildx imagetools inspect "${image}" --format '{{.Manifest.Digest}}')"
+              sources+=("$(docker buildx imagetools inspect "${image}" --format '{{json .Image}}' |
+                jq -ce --arg digest "${digest}" \
+                  '{digest: $digest, platform: {os, architecture, "os.version": (."os.version" // error("no os.version"))}}')")
+            done
           fi
           docker buildx imagetools create -t "${target}" "${sources[@]}"
-          docker buildx imagetools inspect "${target}"
+          docker buildx imagetools inspect --raw "${target}" | jq -c '.manifests[].platform'
 ...
