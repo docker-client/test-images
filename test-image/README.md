@@ -1,12 +1,17 @@
-# echo-server
+# test-image
 
-A cross-platform test server with support for **HTTP/1.1 connection upgrades** and **deterministic scripted responses**.
+A single image for the integration tests of the Docker Client, with the same tools on every platform:
 
-Multi-platform Docker images are available at
-`ghcr.io/docker-client/echo-server:<version>`
-with `<version>` matching the Git tags `echo-server/v<version>`.
+| Path                         | Purpose                                                                       |
+|------------------------------|-------------------------------------------------------------------------------|
+| `/main` (default)            | HTTP echo server, with connection upgrades and deterministic scripted responses |
+| [`/cat`](#cat)               | copies files or stdin to stdout                                               |
+| [`/proxy`](#proxy)           | exposes the Docker engine on a TCP port                                       |
+| [`/npipe.exe`](#npipeexe)    | HTTP echo server on a named pipe, for Windows hosts                           |
+| `/gattaca.txt`               | a small text file                                                             |
 
-Versions up to `2.0.202612061651` are also available on the Docker Hub, as `gesellix/echo-server:<version>`.
+Images are available at `ghcr.io/docker-client/test-image:<version>`
+with `<version>` matching the Git tags `test-image/v<version>`.
 
 Supported platforms:
 - `linux/amd64`
@@ -56,7 +61,7 @@ When no script is provided, the server enters a simple interactive loop:
 You can connect using the built-in client or tools like `nc`:
 
 ```bash
-go run hijack_client.go
+go run ./cmd/hijack-client
 # or
 { echo -en "GET /api/stream HTTP/1.1\r\nHost: localhost\r\nConnection: Upgrade\r\nUpgrade: testproto\r\n\r\n"; cat; } | nc localhost 8080
 ```
@@ -101,7 +106,7 @@ Content-Type: application/json
 A simple Go client for interactive testing is available at:
 
 ```
-./hijack_client.go
+./cmd/hijack-client
 ```
 
 It connects to the server, performs the upgrade handshake, and allows typing commands live.
@@ -113,19 +118,65 @@ It connects to the server, performs the upgrade handshake, and allows typing com
 To run via Docker:
 
 ```bash
-docker run --rm -it -p 8080:8080 ghcr.io/docker-client/echo-server:<version>
+docker run --rm -it -p 8080:8080 ghcr.io/docker-client/test-image:<version>
 ```
 
-The image also contains `/cat`, which works the same on Linux and Windows. It copies files, or stdin, to stdout:
+---
+
+## /cat
+
+Works the same on Linux and Windows:
 
 ```bash
-docker run --rm --entrypoint /cat ghcr.io/docker-client/echo-server:<version> /gattaca.txt
-docker run --rm -it --entrypoint /cat ghcr.io/docker-client/echo-server:<version>
+docker run --rm --entrypoint /cat ghcr.io/docker-client/test-image:<version> /gattaca.txt
+docker run --rm -it --entrypoint /cat ghcr.io/docker-client/test-image:<version>
 ```
 
 In a terminal, `Ctrl+D` at the start of a line ends the input. In Windows containers, press `Enter` after `Ctrl+D`,
 because the console only delivers complete lines. `Ctrl+Z` and `Enter` works there, too.
 Piped input is copied unchanged, including the bytes of these control characters.
+
+---
+
+## /proxy
+
+Forwards TCP port 2375 to the unix socket or named pipe of the Docker engine.
+Anyone who can reach the port controls the Docker engine: only use it for tests.
+
+The default user of the image has no access to the engine, so another one is necessary:
+
+```bash
+# Linux
+docker run --rm -p 127.0.0.1:2375:2375 --user root \
+  -v /var/run/docker.sock:/var/run/docker.sock \
+  --entrypoint /proxy ghcr.io/docker-client/test-image:<version>
+```
+
+```powershell
+# Windows
+docker run --rm -p 2375:2375 --user ContainerAdministrator `
+  -v \\.\pipe\docker_engine:\\.\pipe\docker_engine `
+  --entrypoint /proxy ghcr.io/docker-client/test-image:<version>
+```
+
+Use `-listen` and `-target` for another address, or another socket or pipe.
+
+---
+
+## /npipe.exe
+
+Creates a named pipe on a Windows host and answers HTTP requests with their body, prefixed with `[echo]`.
+Requests to `/exit` stop the server. The JVM has no built-in way to create a named pipe, so tests extract
+the executable from the image. This works with the Linux variant of the image, too:
+
+```powershell
+docker create --name npipe ghcr.io/docker-client/test-image:<version>
+docker cp npipe:/npipe.exe .
+docker rm npipe
+.\npipe.exe \\.\pipe\the_pipe
+```
+
+List the pipes with `Get-ChildItem \\.\pipe\`.
 
 ---
 

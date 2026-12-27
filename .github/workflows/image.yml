@@ -97,13 +97,20 @@ jobs:
         shell: pwsh
         run: |
           Get-Service docker | Format-List Name, Status, StartType
-          Start-Service docker
-          for ($i = 0; $i -lt 30; $i++) {
-            docker version
-            if ($LASTEXITCODE -eq 0) { exit 0 }
-            Start-Sleep -Seconds 2
+          try {
+            Start-Service docker
+            for ($i = 0; $i -lt 30; $i++) {
+              docker version
+              if ($LASTEXITCODE -eq 0) { exit 0 }
+              Start-Sleep -Seconds 2
+            }
           }
+          catch {
+            Write-Output "::warning::Could not start the Docker service: $_"
+          }
+          Get-Service docker | Format-List Name, Status, StartType
           Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = 'docker' } -MaxEvents 20 -ErrorAction Continue | Format-List TimeCreated, Message
+          Get-WinEvent -FilterHashtable @{ LogName = 'System'; ProviderName = 'Service Control Manager' } -MaxEvents 20 -ErrorAction Continue | Format-List TimeCreated, Message
           exit 1
       - name: Build
         run: |

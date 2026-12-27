@@ -1,5 +1,5 @@
 ---
-name: npipe
+name: test-image
 
 on:
   workflow_dispatch:
@@ -8,31 +8,35 @@ on:
       - main
     # GitHub ignores the path filter for tags
     tags:
-      - 'npipe/v*'
+      - 'test-image/v*'
     paths:
-      - 'npipe/**'
-      - '.github/workflows/npipe.yml'
+      - 'test-image/**'
+      - '.github/workflows/test-image.yml'
       - '.github/workflows/image.yml'
   # The path filter for a push of a new branch doesn't cover all of its commits, for a pull request it does
   pull_request:
     paths:
-      - 'npipe/**'
-      - '.github/workflows/npipe.yml'
+      - 'test-image/**'
+      - '.github/workflows/test-image.yml'
       - '.github/workflows/image.yml'
 
 permissions: {}
 
 jobs:
   lint:
-    name: Lint
+    name: Lint (${{ matrix.goos }})
     if: github.ref_type != 'tag'
     permissions:
       contents: read
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      matrix:
+        goos:
+          - linux
+          - windows
     env:
-      # the code only builds for Windows (go-winio named pipes)
-      GOOS: windows
+      GOOS: ${{ matrix.goos }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -41,13 +45,17 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version-file: npipe/go.mod
-          cache-dependency-path: npipe/go.sum
+          go-version-file: test-image/go.mod
+          cache-dependency-path: test-image/go.sum
       - name: golangci-lint
         uses: golangci/golangci-lint-action@7ea8a6a1a5d2fe712d3dd4b2c555144a110eb5b6 # v10.0.0
         with:
           version: v2.16.0
-          working-directory: npipe
+          working-directory: test-image
+      - name: Test
+        if: matrix.goos == 'linux'
+        working-directory: test-image
+        run: go test ./...
 
   ci:
     name: CI
@@ -56,7 +64,7 @@ jobs:
       contents: read
     uses: ./.github/workflows/image.yml
     with:
-      tool: npipe
+      tool: test-image
       windows: true
 
   release:
@@ -68,7 +76,7 @@ jobs:
       packages: write
     uses: ./.github/workflows/image.yml
     with:
-      tool: npipe
+      tool: test-image
       windows: true
       publish: true
 ...

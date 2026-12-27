@@ -1,8 +1,12 @@
-module github.com/docker-client/test-images/echo-server
+module github.com/docker-client/test-images/test-image
 
 go 1.27.5
 
-require github.com/gin-gonic/gin v1.13.0
+require (
+	github.com/Microsoft/go-winio v0.6.4
+	github.com/gin-gonic/gin v1.13.0
+	github.com/pkg/errors v0.9.1
+)
 
 require (
 	github.com/bytedance/gopkg v0.2.0 // indirect
