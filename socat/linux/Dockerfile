@@ -1,7 +1,7 @@
-FROM alpine:edge
+FROM alpine:3.25.1
 
 # usage:
-# - build: docker build -t socat .
+# - build: docker build -t socat -f linux/Dockerfile .
 # - run w/ explicit port mapping: docker run --rm -it -p 2375:2375 -v /var/run/docker.sock:/var/run/docker.sock socat
 # - run w/ dynamic port mapping:  docker run --rm -it -P -v /var/run/docker.sock:/var/run/docker.sock socat
 
@@ -16,6 +16,6 @@ FROM alpine:edge
 #     docker container run --rm -dp 80:80 nginx
 
 EXPOSE 2375
-RUN apk add -U socat
+RUN apk add --no-cache socat
 ENTRYPOINT [ "socat" ]
 CMD [ "TCP-LISTEN:2375,reuseaddr,fork", "UNIX-CLIENT:/var/run/docker.sock" ]

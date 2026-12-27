@@ -1,0 +1,42 @@
+---
+name: socat
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - '**'
+    # GitHub ignores the path filter for tags
+    tags:
+      - 'socat/v*'
+    paths:
+      - 'socat/**'
+      - '.github/workflows/socat.yml'
+      - '.github/workflows/image.yml'
+
+permissions: {}
+
+jobs:
+  ci:
+    name: CI
+    if: github.ref_type != 'tag'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/image.yml
+    with:
+      tool: socat
+      windows: false
+
+  release:
+    name: Release
+    if: github.ref_type == 'tag'
+    permissions:
+      contents: read
+      # publishing to GitHub Packages (ghcr.io)
+      packages: write
+    uses: ./.github/workflows/image.yml
+    with:
+      tool: socat
+      windows: false
+      publish: true
+...
