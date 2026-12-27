@@ -3,15 +3,15 @@
 A cross-platform test server with support for **HTTP/1.1 connection upgrades** and **deterministic scripted responses**.
 
 Multi-platform Docker images are available at
-`gesellix/echo-server:<version>`
-with `<version>` matching Git tags/releases on GitHub.
+`ghcr.io/docker-client/echo-server:<version>`
+with `<version>` matching the Git tags `echo-server/v<version>`.
 
-The same images are published to GitHub Packages, as `ghcr.io/docker-client/echo-server:<version>`.
+Versions up to `2.0.202612061651` are also available on the Docker Hub, as `gesellix/echo-server:<version>`.
 
 Supported platforms:
 - `linux/amd64`
 - `linux/arm64/v8`
-- `windows-ltsc2022`
+- `windows/amd64` (`ltsc2022`, `ltsc2025`)
 
 ---
 
@@ -113,7 +113,7 @@ It connects to the server, performs the upgrade handshake, and allows typing com
 To run via Docker:
 
 ```bash
-docker run --rm -it -p 8080:8080 gesellix/echo-server:<version>
+docker run --rm -it -p 8080:8080 ghcr.io/docker-client/echo-server:<version>
 ```
 
 ---

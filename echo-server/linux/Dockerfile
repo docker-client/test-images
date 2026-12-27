@@ -1,7 +1,11 @@
-FROM golang:1.27.5-alpine AS build-backend
+FROM --platform=$BUILDPLATFORM golang:1.27.5-alpine AS build-backend
 LABEL builder=true
 
+ARG TARGETOS
+ARG TARGETARCH
 ENV CGO_ENABLED=0
+ENV GOOS=$TARGETOS
+ENV GOARCH=$TARGETARCH
 ENV GO111MODULE=on
 
 COPY ./src /app
