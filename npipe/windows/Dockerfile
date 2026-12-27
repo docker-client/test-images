@@ -9,7 +9,7 @@ ENV GO111MODULE=on
 ENV GOARCH=amd64
 ENV GOOS=windows
 
-COPY ./src /app
+COPY go.mod go.sum main.go /app/
 RUN cd /app && go mod download \
  && go build \
     -a \

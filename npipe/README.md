@@ -36,7 +36,7 @@ Since Windows Named Pipes are a Windows only concept (similar to Unix Domain Soc
 ### Command Line
 
     git clone https://github.com/docker-client/test-images.git
-    cd test-images/npipe/src
+    cd test-images/npipe
     CGO_ENABLED=0 GOARCH=amd64 GOOS=windows go build -o npipe.exe main.go
 
 ### Docker :whale:

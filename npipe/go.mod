@@ -1,4 +1,4 @@
-module github.com/docker-client/test-images/npipe/src
+module github.com/docker-client/test-images/npipe
 
 go 1.27.5
 

@@ -35,13 +35,13 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version-file: npipe/src/go.mod
-          cache-dependency-path: npipe/src/go.sum
+          go-version-file: npipe/go.mod
+          cache-dependency-path: npipe/go.sum
       - name: golangci-lint
         uses: golangci/golangci-lint-action@7ea8a6a1a5d2fe712d3dd4b2c555144a110eb5b6 # v10.0.0
         with:
           version: v2.16.0
-          working-directory: npipe/src
+          working-directory: npipe
 
   ci:
     name: CI
